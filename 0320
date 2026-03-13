@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>당신의 지수는?</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+background:#eef1ff;
+text-align:center;
+padding:20px;
+}
+
+.box{
+background:white;
+padding:25px;
+border-radius:15px;
+max-width:420px;
+margin:auto;
+box-shadow:0 0 15px rgba(0,0,0,0.1);
+}
+
+.hidden{display:none;}
+
+input{
+padding:12px;
+width:85%;
+font-size:16px;
+margin-top:10px;
+}
+
+button{
+padding:12px 18px;
+margin:8px;
+border:none;
+border-radius:10px;
+background:#4b6cff;
+color:white;
+font-size:15px;
+}
+
+button:hover{opacity:0.9;}
+
+.progress{
+font-size:14px;
+margin-top:10px;
+}
+
+.log{
+background:#f5f6ff;
+padding:10px;
+border-radius:8px;
+margin:6px;
+font-size:13px;
+}
+
+.coupon{
+background:#fff2c4;
+padding:10px;
+border-radius:8px;
+margin:6px;
+}
+
+.graph{
+font-size:28px;
+animation:move 1.5s infinite;
+}
+
+@keyframes move{
+0%{transform:translateY(0)}
+50%{transform:translateY(-6px)}
+100%{transform:translateY(0)}
+}
+
+/* 축하 연출 */
+
+.confetti{
+position:relative;
+height:220px;
+overflow:hidden;
+}
+
+.confetti::before,
+.confetti::after{
+content:"🎈🎉🎊🎈🎉🎊🎈🎉🎊";
+font-size:30px;
+position:absolute;
+width:200%;
+animation:confettiFall 1s linear infinite;
+}
+
+.confetti::after{
+top:60px;
+animation-delay:3s;
+}
+
+@keyframes confettiFall{
+0%{transform:translateY(-120px);}
+100%{transform:translateY(220px);}
+}
+
+.loading{
+font-size:20px;
+animation:pulse 1.2s infinite;
+}
+
+@keyframes pulse{
+0%{opacity:0.3}
+50%{opacity:1}
+100%{opacity:0.3}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 홈 -->
+
+<div id="home" class="box">
+
+<h1>당신의 지수는?</h1>
+
+<div class="graph">📈📉📈</div>
+
+<p style="font-size:13px;color:#555">
+
+안녕하세요.<br>
+〈당신의 지수는?〉 프로그램입니다.<br><br>
+
+당신의 일상을<br>
+지수로 분석합니다.<br><br>
+
+상황에 맞는 코드를 입력하세요.
+
+</p>
+
+<input id="placeInput" placeholder="장소 코드를 입력하세요">
+
+<br>
+
+<button onclick="enterPlace()">지수 측정</button>
+
+<button onclick="openCoupons()">쿠폰 보관함</button>
+
+<button onclick="openLog()">지수 측정 로그</button>
+
+<div class="progress" id="progress">
+지수 측정 진행률 : 0 / 4
+</div>
+
+<br>
+
+<button id="analyzeBtn" class="hidden" onclick="showResult()">분석 완료</button>
+
+</div>
+
+
+<!-- 장소 -->
+
+<div id="place" class="box hidden">
+
+<h2 id="placeTitle"></h2>
+
+<p>🔐 획득한 코드를 입력하세요</p>
+
+<input id="realCode">
+
+<br>
+
+<button onclick="checkRealCode()">확인</button>
+<button onclick="showHint()">힌트</button>
+<button onclick="goHome()">홈으로</button>
+
+<p id="wrong" style="color:red"></p>
+
+<div id="resultArea" class="hidden">
+
+<h3 id="resultText"></h3>
+
+<button onclick="getCoupon()">스크래치 쿠폰</button>
+<button onclick="goHome()">홈으로</button>
+
+</div>
+
+</div>
+
+
+<!-- 쿠폰 -->
+
+<div id="couponsPage" class="box hidden">
+
+<h2>🎟 쿠폰 보관함</h2>
+
+<div id="couponList"></div>
+
+<button onclick="goHome()">홈으로</button>
+
+</div>
+
+
+<!-- 로그 -->
+
+<div id="logPage" class="box hidden">
+
+<h2>📋 지수 측정 로그</h2>
+
+<div id="logList"></div>
+
+<button onclick="goHome()">홈으로</button>
+
+</div>
+
+
+<!-- 분석 -->
+
+<div id="summary" class="box hidden">
+
+<h2>📊 지수 분석 결과</h2>
+
+<p>상쾌함 지수 : 87</p>
+<p>근육 지수 : 69</p>
+<p>아재 지수 : 91</p>
+<p>행동력 지수 : 100</p>
+
+<br>
+
+<p>아직 측정되지 않은 지수가 있습니다.<br>
+측정하시겠습니까?</p>
+
+<button onclick="finalStage()">네</button>
+<button onclick="alert('측정을 종료합니다.')">아니오</button>
+
+</div>
+
+
+<!-- 마지막 질문 -->
+
+<div id="final" class="box hidden">
+
+<p>💕 쿠폰을 벅벅 긁어보세요 💕</p>
+
+<h2>당신의 지수는?</h2>
+
+<input id="finalAnswer">
+
+<br>
+
+<button onclick="checkFinal()">확인</button>
+
+</div>
+
+
+<!-- 로딩 -->
+
+<div id="loadingPage" class="box hidden">
+
+<h2 class="loading">📊 최종 지수 분석 중...</h2>
+
+</div>
+
+
+<!-- 축하 화면 -->
+
+<div id="celebration" class="box hidden">
+
+<h1>🎉 방탈출 성공! 🎉</h1>
+
+<div class="confetti"></div>
+
+<p style="font-size:18px;line-height:1.6">
+
+당신의 지수는 <b>복지수</b>.<br><br>
+
+복지수는 애기 남친.<br><br>
+
+애기 남친이라서<br>
+늘 고맙고 사랑해.<br><br>
+
+그리고 생일 축하해,<br>
+내 지수 ❤️
+
+</p>
+
+</div>
+
+
+
+<script>
+
+const places={
+
+"JSH2023":{name:"화장실",code:"SIWONHAE",text:"당신의 상쾌함 지수는 87입니다.",hint:"쫄?ㅋ",coupon:"쿠폰 1"},
+
+"JSH1146":{name:"운동방",code:"갈매기살",text:"당신의 근육 지수는 69입니다.",hint:"쫄?ㅋㅋ",coupon:"쿠폰 2"},
+
+"JSH5877":{name:"옷방",code:"28Ve980",text:"당신의 아재 지수는 91입니다.",hint:"쫄?ㅋㅋㅋ",coupon:"쿠폰 3"},
+
+"JSH6357":{name:"거실",code:"쿠파컷",text:"당신의 행동력 지수는 100입니다.",hint:"쫄?ㅋㅋㅋㅋ",coupon:"쿠폰 4"}
+
+}
+
+let cleared={}
+let coupons=[]
+let logs=[]
+let current
+
+
+function updateProgress(){
+
+let count=Object.keys(cleared).length
+
+progress.innerText="지수 측정 진행률 : "+count+" / 4"
+
+if(count===4){
+analyzeBtn.classList.remove("hidden")
+}
+
+}
+
+
+function enterPlace(){
+
+let code=placeInput.value
+
+if(places[code]){
+
+current=places[code]
+
+home.classList.add("hidden")
+place.classList.remove("hidden")
+
+placeTitle.innerText=current.name
+
+wrong.innerText=""
+realCode.value=""
+resultArea.classList.add("hidden")
+
+}else{
+
+alert("코드가 올바르지 않습니다.")
+
+}
+
+}
+
+
+function checkRealCode(){
+
+if(realCode.value===current.code){
+
+resultText.innerText=current.text+"\n스크래치 쿠폰이 도착했습니다."
+
+resultArea.classList.remove("hidden")
+
+if(!cleared[current.name]){
+
+cleared[current.name]=true
+logs.push(current.name+" 지수 측정 완료")
+updateProgress()
+
+}
+
+}else{
+
+wrong.innerText="오답입니다. 다시 입력하세요."
+
+}
+
+}
+
+
+function showHint(){
+
+alert("힌트 : "+current.hint)
+
+}
+
+
+function getCoupon(){
+
+if(!coupons.includes(current.coupon)){
+coupons.push(current.coupon)
+alert(current.coupon+"을 획득했습니다!")
+}else{
+alert("이미 획득한 쿠폰입니다.")
+}
+
+}
+
+
+function openCoupons(){
+
+home.classList.add("hidden")
+couponsPage.classList.remove("hidden")
+
+couponList.innerHTML=""
+
+coupons.forEach(c=>{
+couponList.innerHTML+=`<div class="coupon">${c}</div>`
+})
+
+}
+
+
+function openLog(){
+
+home.classList.add("hidden")
+logPage.classList.remove("hidden")
+
+logList.innerHTML=""
+
+logs.forEach(l=>{
+logList.innerHTML+=`<div class="log">${l}</div>`
+})
+
+}
+
+
+function goHome(){
+
+place.classList.add("hidden")
+couponsPage.classList.add("hidden")
+logPage.classList.add("hidden")
+
+home.classList.remove("hidden")
+
+}
+
+
+function showResult(){
+
+home.classList.add("hidden")
+summary.classList.remove("hidden")
+
+}
+
+
+function finalStage(){
+
+summary.classList.add("hidden")
+final.classList.remove("hidden")
+
+}
+
+
+function checkFinal(){
+
+if(finalAnswer.value==="에긔놤칀"){
+
+final.classList.add("hidden")
+loadingPage.classList.remove("hidden")
+
+setTimeout(()=>{
+
+loadingPage.classList.add("hidden")
+celebration.classList.remove("hidden")
+
+},3000)
+
+}else{
+
+alert("아직 아닙니다.")
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
